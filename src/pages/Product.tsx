@@ -80,7 +80,7 @@ function Detail({ p }: { p: P }) {
           <div className="mt-5 hidden gap-3 md:flex">{buttons}</div>
           {p.fits.length > 0 && <section className="mt-9 border-t border-line pt-6"><h2 className="text-xl">Fits these phones</h2><p className="mt-2 text-mute">{p.fits.join(', ')}</p>{p.models.length > 0 && <ul className="mt-3 flex flex-wrap gap-2">{p.models.map((m) => <li key={m}><Link className="chip" to={`/shop?model=${encodeURIComponent(m)}`}>{m}</Link></li>)}</ul>}</section>}
           <section className="mt-7 border-t border-line pt-6"><h2 className="text-xl">About this product</h2><p className="mt-2 whitespace-pre-line text-mute">{p.description}</p></section>
-          <section className="mt-7 border-t border-line pt-6"><h2 className="text-xl">Delivery and returns</h2><p className="mt-2 text-mute">{rs(settings.homeFee)} in {settings.homeCity}, {rs(settings.otherFee)} in other cities{settings.freeOver !== null && `, free from ${rs(settings.freeOver)}`}. Pay cash on delivery.</p><p className="mt-2 text-mute">{settings.returnsInfo}</p></section>
+          <section className="mt-7 border-t border-line pt-6"><h2 className="text-xl">Delivery and returns</h2><p className="mt-2 text-mute">{rs(settings.homeFee)} in {settings.homeCity}, {rs(settings.otherFee)} in other cities{settings.freeOver !== null && `, free from ${rs(settings.freeOver)}`}. Pay cash on delivery.</p><p className="mt-2 text-mute">{settings.returnsInfo || 'Ask us on WhatsApp about returns and warranty before you order.'}</p></section>
         </div>
       </div>
       <section id="reviews" className="mt-20"><h2 className="mb-6 text-3xl">Reviews</h2>

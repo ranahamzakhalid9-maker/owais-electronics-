@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Menu, MessageCircle, Moon, Search, ShoppingBag, Sun, Trash2 } from 'lucide-react'
 import { useCart, useCartView, useShop } from '../lib/store'
 import { isDemo } from '../lib/backend'
-import { off, rs, src, waLink } from '../lib/util'
+import { contactLines, off, rs, src, waLink } from '../lib/util'
 import { Qty, Sheet } from './ui'
 import { SearchBox } from './SearchBox'
 
@@ -104,8 +104,8 @@ export default function Layout() {
           <div><Logo name={s.name} /><p className="mt-4 max-w-xs text-mist">{s.tagline}</p></div>
           <div><h2 className="mb-3 text-lg">Shop</h2><ul className="space-y-1.5 text-mist">{categories.slice(0, 6).map((c) => <li key={c.id}><Link className="inline-block py-1 hover:text-white" to={`/shop/${c.id}`}>{c.name}</Link></li>)}</ul></div>
           <div><h2 className="mb-3 text-lg">Help</h2><ul className="space-y-1.5 text-mist">{[['/help', 'Delivery and returns'], ['/help', 'Contact'], ['/admin', 'Shop admin']].map(([to, l]) => <li key={l}><Link className="inline-block py-1 hover:text-white" to={to}>{l}</Link></li>)}</ul></div>
-          <address className="not-italic"><h2 className="mb-3 text-lg">Visit or call</h2><ul className="space-y-2.5 text-mist"><li>{s.address}</li><li>{s.phone}</li><li>{s.email}</li><li>{s.hours}</li></ul>
-            <ul className="mt-4 flex gap-4">{social.map(([l, u]) => <li key={l}>{/^https:\/\//.test(u) ? <a href={u} target="_blank" rel="noopener" className="link">{l}</a> : <span className="text-mist/70">{l}</span>}</li>)}</ul></address>
+          <address className="not-italic"><h2 className="mb-3 text-lg">Contact</h2><ul className="space-y-2.5 text-mist">{contactLines(s).map((l) => <li key={l}>{l}</li>)}</ul>
+            <ul className="mt-4 flex gap-4">{social.filter(([, u]) => /^https:\/\//.test(u)).map(([l, u]) => <li key={l}><a href={u} target="_blank" rel="noopener" className="link">{l}</a></li>)}</ul></address>
         </div>
         <div className="wrap mt-12 border-t border-white/15 pt-6 text-sm text-mist">© {new Date().getFullYear()} {s.name}.{isDemo && ' Demo mode. Product pictures are samples.'}</div>
       </footer>

@@ -1,6 +1,6 @@
 import { useShop } from '../lib/store'
 import { useMeta } from '../lib/meta'
-import { rs, waLink } from '../lib/util'
+import { contactLines, rs, waLink } from '../lib/util'
 export default function Help() {
   const { settings: s } = useShop()
   useMeta({ title: 'Delivery, returns and contact' })
@@ -10,8 +10,8 @@ export default function Help() {
       <h1 className="mb-10 text-[clamp(2rem,4.5vw,3.4rem)]">Delivery, returns and contact</h1>
       <section className={row}><h2 className="text-2xl">Delivery</h2><div className="space-y-3"><p>{s.homeCity}: <b>{rs(s.homeFee)}</b>. Other cities: <b>{rs(s.otherFee)}</b>.{s.freeOver !== null && <> Free from <b>{rs(s.freeOver)}</b>.</>}</p><p className="whitespace-pre-line text-mute">{s.deliveryInfo}</p></div></section>
       <section className={row}><h2 className="text-2xl">Payment</h2><p>Cash on delivery.</p></section>
-      <section className={row}><h2 className="text-2xl">Returns and warranty</h2><p className="whitespace-pre-line text-mute">{s.returnsInfo}</p></section>
-      <section className={row}><h2 className="text-2xl">Contact</h2><div><address className="space-y-1 not-italic"><p>{s.address}</p><p>{s.phone}</p><p>{s.email}</p><p>{s.hours}</p></address><a className="btn btn-wa mt-5" target="_blank" rel="noopener" href={waLink(s.whatsapp, `Hello ${s.name}, I have a question.`)}>Chat on WhatsApp</a></div></section>
+      <section className={row}><h2 className="text-2xl">Returns and warranty</h2><p className="whitespace-pre-line text-mute">{s.returnsInfo || 'Ask us on WhatsApp about returns and warranty before you order.'}</p></section>
+      <section className={row}><h2 className="text-2xl">Contact</h2><div><address className="space-y-1 not-italic">{contactLines(s).map((l) => <p key={l}>{l}</p>)}</address><a className="btn btn-wa mt-5" target="_blank" rel="noopener" href={waLink(s.whatsapp, `Hello ${s.name}, I have a question.`)}>Chat on WhatsApp</a></div></section>
     </div>
   )
 }

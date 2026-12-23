@@ -14,6 +14,11 @@ export function pkMobile(raw: string): string | null {
   return /^3\d{9}$/.test(d) ? `92${d}` : null
 }
 
+/** 923001234567 becomes 0300 1234567, the way people write it. */
+export const localPhone = (n: string) => n.replace(/^92(\d{3})(\d{7})$/, '0$1 $2')
+/** Contact lines the owner has filled in. Empty ones never show to shoppers. */
+export const contactLines = (s: Settings) => [s.address, s.phone, s.whatsapp && `WhatsApp ${localPhone(s.whatsapp)}`, s.email, s.hours].filter(Boolean)
+
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 export function deliveryFee(s: Settings, city: string, subtotal: number): number | null {
   if (s.freeOver !== null && subtotal >= s.freeOver) return 0
