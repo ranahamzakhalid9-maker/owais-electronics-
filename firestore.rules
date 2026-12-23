@@ -1,0 +1,46 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // An admin is any signed-in user whose uid has a document in /admins.
+    // Those documents can only be made in the Firebase console, never from the site.
+    function admin() { return request.auth != null && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function text(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function money(v) { return v is number && v >= 0 && v < 100000000; }
+    function recent(t) { return t is number && t > request.time.toMillis() - 86400000 && t < request.time.toMillis() + 86400000; }
+
+    match /admins/{uid} { allow read: if request.auth != null && request.auth.uid == uid; }
+    match /settings/{id} { allow read: if true; allow write: if admin(); }
+    match /categories/{id} { allow read: if true; allow write: if admin(); }
+    match /products/{id} { allow read: if resource.data.active == true || admin(); allow write: if admin(); }
+
+    match /orders/{id} {
+      allow read, update, delete: if admin();
+      // Shoppers can place an order but can never read, change or pre-confirm one.
+      allow create: if request.resource.data.keys().hasOnly(['id', 'createdAt', 'status', 'payment', 'customer', 'items', 'subtotal', 'delivery', 'total'])
+        && request.resource.data.id == id && id.size() < 30
+        && request.resource.data.status == 'new' && request.resource.data.payment == 'cod'
+        && recent(request.resource.data.createdAt)
+        && request.resource.data.items is list && request.resource.data.items.size() > 0 && request.resource.data.items.size() <= 50
+        && money(request.resource.data.subtotal) && money(request.resource.data.delivery)
+        && request.resource.data.total == request.resource.data.subtotal + request.resource.data.delivery
+        && request.resource.data.customer.keys().hasOnly(['name', 'phone', 'city', 'address', 'note'])
+        && text(request.resource.data.customer.name, 2, 80) && request.resource.data.customer.phone.matches('^\\+923[0-9]{9}$')
+        && text(request.resource.data.customer.city, 2, 60) && text(request.resource.data.customer.address, 8, 400)
+        && text(request.resource.data.customer.note, 0, 300);
+    }
+    match /reviews/{id} {
+      allow read: if resource.data.status == 'approved' || admin();
+      allow update, delete: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['productId', 'productName', 'name', 'rating', 'text', 'status', 'createdAt'])
+        && request.resource.data.status == 'pending' && recent(request.resource.data.createdAt)
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && text(request.resource.data.name, 1, 60) && text(request.resource.data.text, 5, 800)
+        && text(request.resource.data.productId, 1, 60) && text(request.resource.data.productName, 1, 120);
+    }
+    match /subscribers/{id} {
+      allow read, update, delete: if admin();
+      allow create: if request.resource.data.keys().hasOnly(['email', 'createdAt']) && recent(request.resource.data.createdAt)
+        && request.resource.data.email.size() <= 200 && request.resource.data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+  }
+}
